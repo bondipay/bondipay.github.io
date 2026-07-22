@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>BondiPay — Paga tu boleto</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-black">
+
+<div id="app" class="relative w-full max-w-md mx-auto bg-white text-slate-900 select-none">
+
+  <!-- ===================== WAITING SCREEN ===================== -->
+  <div id="screen-idle" class="absolute inset-0 flex flex-col">
+    <!-- Top: QR -->
+    <div class="flex-1 flex flex-col items-center justify-center gap-4 px-6 bg-gradient-to-b from-sky-600 to-sky-500 text-white">
+      <img src="ads/onda.jpeg" alt="BondiPay" class="w-10 h-10 rounded-full object-cover shadow-lg" />
+      <div class="bg-white rounded-2xl p-4 shadow-xl">
+        <div id="qr-canvas" class="w-[180px] h-[180px]"></div>
+      </div>
+      <div class="text-center">
+        <p class="text-lg font-semibold">Pagá tu boleto con QR</p>
+        <p class="text-sky-100 text-sm">Escaneá el código con tu app de pago</p>
+      </div>
+    </div>
+
+    <!-- Bottom: Ads carousel -->
+    <div class="flex-1 relative overflow-hidden bg-slate-900">
+      <div id="ads-carousel" class="absolute inset-0"></div>
+      <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5" id="ads-dots"></div>
+    </div>
+  </div>
+
+  <!-- ===================== STATE SCREENS ===================== -->
+  <div id="screen-state" class="state-screen absolute inset-0 hidden flex-col items-center justify-center gap-6 text-white">
+    <div id="state-icon" class="pop-in w-24 h-24 flex items-center justify-center rounded-full bg-white/15 text-5xl"></div>
+    <p id="state-text" class="pop-in text-3xl font-bold tracking-wide"></p>
+    <p id="state-subtext" class="pop-in text-white/80 text-sm"></p>
+  </div>
+
+  <!-- ===================== SETTINGS GEAR ===================== -->
+  <button id="btn-settings" aria-label="Configuración"
+    class="absolute top-2 right-2 z-30 w-9 h-9 flex items-center justify-center rounded-full bg-black/25 text-white/70 backdrop-blur-sm active:scale-90 transition">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+      <path fill-rule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.85 1.567l-.091.549a.798.798 0 0 1-.517.608 7.45 7.45 0 0 0-.478.198.798.798 0 0 1-.796-.064l-.453-.324a1.875 1.875 0 0 0-2.416.2l-.243.243a1.875 1.875 0 0 0-.2 2.416l.324.453a.798.798 0 0 1 .064.796 7.448 7.448 0 0 0-.198.478.798.798 0 0 1-.608.517l-.55.092a1.875 1.875 0 0 0-1.566 1.849v.344c0 .917.663 1.699 1.567 1.85l.549.091c.281.047.508.25.608.517.06.162.127.321.198.478a.798.798 0 0 1-.064.796l-.324.453a1.875 1.875 0 0 0 .2 2.416l.243.243c.648.648 1.67.733 2.416.2l.453-.324a.798.798 0 0 1 .796-.064c.157.071.316.137.478.198.267.1.47.327.517.608l.092.55c.15.903.932 1.566 1.849 1.566h.344c.917 0 1.699-.663 1.85-1.567l.091-.549a.798.798 0 0 1 .517-.608 7.52 7.52 0 0 0 .478-.198.798.798 0 0 1 .796.064l.453.324a1.875 1.875 0 0 0 2.416-.2l.243-.243c.648-.648.733-1.67.2-2.416l-.324-.453a.798.798 0 0 1-.064-.796c.071-.157.137-.316.198-.478.1-.267.327-.47.608-.517l.55-.091a1.875 1.875 0 0 0 1.566-1.85v-.344c0-.917-.663-1.699-1.567-1.85l-.549-.091a.798.798 0 0 1-.608-.517 7.507 7.507 0 0 0-.198-.478.798.798 0 0 1 .064-.796l.324-.453a1.875 1.875 0 0 0-.2-2.416l-.243-.243a1.875 1.875 0 0 0-2.416-.2l-.453.324a.798.798 0 0 1-.796.064 7.462 7.462 0 0 0-.478-.198.798.798 0 0 1-.517-.608l-.091-.55a1.875 1.875 0 0 0-1.85-1.566h-.344ZM12 15.75a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z" clip-rule="evenodd" />
+    </svg>
+  </button>
+
+  <!-- ===================== SETTINGS MODAL ===================== -->
+  <div id="settings-modal" class="hidden absolute inset-0 z-40 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl max-h-[90%] overflow-y-auto">
+      <h2 class="text-lg font-semibold mb-1 text-slate-900">Configuración</h2>
+      <p class="text-xs text-slate-500 mb-4">Estos datos se guardan solo en este navegador.</p>
+      <form id="settings-form" class="flex flex-col gap-3">
+        <label class="text-sm text-slate-700">
+          URL pay-intention
+          <input name="intentionUrl" type="text" required
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </label>
+        <label class="text-sm text-slate-700">
+          URL pay-status
+          <input name="statusUrl" type="text" required
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </label>
+        <label class="text-sm text-slate-700">
+          Checkout ID
+          <input name="checkoutId" type="text" required
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </label>
+        <label class="text-sm text-slate-700">
+          Datos del QR
+          <input name="qrData" type="text" required
+            class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+        </label>
+        <div class="flex gap-2 mt-2">
+          <button type="button" id="btn-cancel"
+            class="flex-1 rounded-lg border border-slate-300 py-2 text-sm font-medium text-slate-600 active:scale-95 transition">Cancelar</button>
+          <button type="submit"
+            class="flex-1 rounded-lg bg-sky-600 py-2 text-sm font-medium text-white active:scale-95 transition">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== ERROR TOAST ===================== -->
+  <div id="error-toast" class="hidden absolute bottom-3 left-3 right-3 z-50 rounded-lg bg-red-600/95 text-white text-xs px-3 py-2 shadow-lg"></div>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
